@@ -1,9 +1,608 @@
-<section id="finale-curse" style="max-width:720px;margin:16px auto;text-align:center;">
-  <img src="images/Scene_6_Expedition_Workspace_2.png" alt="Scene 6: The Expedition Workspace finale" style="width:100%;border-radius:10px;display:block;">
-  <p style="color:#d4af37;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin:14px 0 6px;">
-    The curse continues
-  </p>
-  <p style="color:#e5e7eb;line-height:1.5;">
-    They called the warning poppycock. Now the vault is open—and the curse has claimed its next toll.
-  </p>
-</section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khuf-Game — Expedition &amp; Hidden Objects</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --panel: #151821;
+      --panel-2: #1b202d;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --gold: #d4af37;
+      --found: #22c55e;
+      --border: #272c3a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button,
+    a.btn {
+      background: #1f2433;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    button:hover:not(:disabled),
+    a.btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.active {
+      background: var(--gold);
+      color: #111318;
+      border-color: var(--gold);
+      font-weight: 700;
+    }
+
+    main {
+      width: 100%;
+      max-width: 1020px;
+      margin: 24px auto;
+      padding: 0 16px 36px;
+      flex: 1;
+    }
+
+    .viewer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .viewer-grid { grid-template-columns: 1fr; }
+    }
+
+    .scene-card,
+    .sidebar-card,
+    .console-panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #090a0d;
+      border: 1px solid var(--border);
+    }
+
+    .stage img {
+      width: 100%;
+      display: block;
+      user-select: none;
+    }
+
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      border: 2px dashed rgba(212, 175, 55, 0);
+      background: rgba(212, 175, 55, 0);
+      cursor: pointer;
+      padding: 0;
+      transition: border-color 0.2s, background 0.2s, transform 0.2s;
+    }
+
+    .stage.show-hints .hotspot:not(.found) {
+      border-color: rgba(212, 175, 55, 0.9);
+      background: rgba(212, 175, 55, 0.18);
+      animation: pulse 1.6s infinite;
+    }
+
+    .hotspot.found {
+      border: 2px solid var(--found);
+      background: rgba(34, 197, 94, 0.22);
+      box-shadow: 0 0 0 2px rgba(12, 13, 16, 0.65);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    .scene-title {
+      color: var(--gold);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 14px 0 6px;
+      font-size: 0.95rem;
+      text-align: center;
+    }
+
+    .scene-caption {
+      color: var(--text);
+      line-height: 1.55;
+      margin: 0 0 12px;
+      text-align: center;
+    }
+
+    .feedback {
+      min-height: 1.4em;
+      text-align: center;
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .scene-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .sidebar-card h2 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .progress-text {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 0 0 12px;
+    }
+
+    .checklist {
+      list-style: none;
+      margin: 0 0 14px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist li {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.875rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checklist li.found {
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #bbf7d0;
+    }
+
+    .sidebar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .console-frame {
+      width: 100%;
+      height: 78vh;
+      min-height: 540px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #090a0d;
+      display: block;
+    }
+
+    .console-note {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin: 10px 4px 0;
+    }
+
+    #finale-curse {
+      max-width: 720px;
+      margin: 28px auto 0;
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    #finale-curse img {
+      width: 100%;
+      border-radius: 10px;
+      display: block;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Khuf-Game</h1>
+    <div class="controls" role="navigation" aria-label="Primary views">
+      <button id="viewerTabBtn" type="button" class="active">Scene Viewer</button>
+      <button id="openingSceneBtn" type="button">Opening Scene</button>
+      <button id="consoleTabBtn" type="button">Host Console</button>
+      <a class="btn" href="khufu_heist_host_console.html" target="_blank" rel="noopener">
+        Open Console Tab
+      </a>
+      <button id="prevBtn" type="button">Previous</button>
+      <button id="nextBtn" type="button">Next</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="viewerSection" aria-label="Expedition Scene Viewer">
+      <div class="viewer-grid">
+        <article class="scene-card" aria-live="polite">
+          <div id="stage" class="stage">
+            <img id="sceneImg" src="Opening scene.png" alt="Opening scene" />
+          </div>
+          <p id="sceneTitle" class="scene-title">Opening Scene</p>
+          <p id="sceneCaption" class="scene-caption">The expedition gathers before the descent.</p>
+          <p id="feedback" class="feedback" role="status"></p>
+          <nav id="sceneNav" class="scene-list" aria-label="Scenes"></nav>
+        </article>
+
+        <aside class="sidebar-card" aria-label="Hidden Objects Checklist">
+          <h2>Hidden Objects</h2>
+          <p id="progressText" class="progress-text">0 / 0 found in scene</p>
+          <ul id="checklist" class="checklist"></ul>
+          <div class="sidebar-actions">
+            <button id="hintBtn" type="button">Toggle Hints</button>
+            <button id="calibrateBtn" type="button">Log Click Coords: Off</button>
+            <button id="resetProgressBtn" type="button">Reset Found Items</button>
+          </div>
+        </aside>
+      </div>
+
+      <section id="finale-curse" style="max-width:720px;margin:16px auto;text-align:center;">
+        <img
+          src="Scene_6_Expedition_Workspace.png"
+          alt="Scene 6: The Expedition Workspace finale"
+          style="width:100%;border-radius:10px;display:block;"
+        />
+        <p style="color:#d4af37;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin:14px 0 6px;">
+          The curse continues
+        </p>
+        <p style="color:#e5e7eb;line-height:1.5;">
+          They called the warning poppycock. Now the vault is open—and the curse has claimed its next toll.
+        </p>
+      </section>
+    </section>
+
+    <section id="consoleSection" class="console-panel hidden" aria-label="Host Console">
+      <iframe id="consoleFrame" class="console-frame" title="Khufu Heist Host Console"></iframe>
+      <p class="console-note">
+        If the embedded console stays blank on your host, use <strong>Open Console Tab</strong> above.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "khuf_game_found_objects_v1";
+
+    // Coordinates are percentages (x, y, size) so hotspots scale with the rendered image.
+    const SCENES = [
+      {
+        id: "opening",
+        file: "Opening scene.png",
+        title: "Opening Scene",
+        caption: "The expedition gathers before the descent.",
+        items: [
+          { id: "compass", name: "Brass Compass", x: 24, y: 72, size: 7 },
+          { id: "permit", name: "Expedition Permit", x: 68, y: 66, size: 8 }
+        ]
+      },
+      {
+        id: "scene_1",
+        file: "Scene_1_Grand_Gallery.png",
+        title: "Scene 1 — Grand Gallery",
+        caption: "Shadows stretch across the ascending hall.",
+        items: [
+          { id: "scarab", name: "Obsidian Scarab", x: 35, y: 58, size: 7 },
+          { id: "lantern", name: "Oil Lantern", x: 76, y: 62, size: 8 }
+        ]
+      },
+      {
+        id: "scene_2",
+        file: "Scene_2_Kings_Chamber.png",
+        title: "Scene 2 — King's Chamber",
+        caption: "Stone walls hold a quiet, heavy warning.",
+        items: [
+          { id: "cartouche", name: "Royal Cartouche", x: 52, y: 45, size: 8 },
+          { id: "ankh", name: "Gilded Ankh", x: 29, y: 68, size: 7 }
+        ]
+      },
+      {
+        id: "scene_3",
+        file: "Scene_3_Queens_Chamber.png",
+        title: "Scene 3 — Queen's Chamber",
+        caption: "Carvings hint at an older mechanism.",
+        items: [
+          { id: "mirror", name: "Bronze Mirror", x: 62, y: 56, size: 7 },
+          { id: "scroll", name: "Papyrus Fragment", x: 40, y: 74, size: 7 }
+        ]
+      },
+      {
+        id: "scene_4",
+        file: "Scene_4_Antechamber_and_Portcullis.png",
+        title: "Scene 4 — Antechamber & Portcullis",
+        caption: "Every step tests the counterweight.",
+        items: [
+          { id: "wedge", name: "Iron Wedge", x: 48, y: 78, size: 7 },
+          { id: "key", name: "Counterweight Key", x: 73, y: 49, size: 7 }
+        ]
+      },
+      {
+        id: "scene_5",
+        file: "Scene_5_Subterranean_Chamber.png",
+        title: "Scene 5 — Subterranean Chamber",
+        caption: "Deep below the bedrock, the air turns cold.",
+        items: [
+          { id: "flask", name: "Pitch Flask", x: 31, y: 64, size: 7 },
+          { id: "tablet", name: "Cipher Tablet", x: 66, y: 60, size: 8 }
+        ]
+      },
+      {
+        id: "scene_6",
+        file: "Scene_6_Expedition_Workspace.png",
+        title: "Scene 6 — Expedition Workspace",
+        caption: "Notes, lamps, and an unsealed discovery.",
+        items: [
+          { id: "ledger", name: "Field Ledger", x: 44, y: 67, size: 8 },
+          { id: "seal", name: "Broken Vault Seal", x: 72, y: 54, size: 7 }
+        ]
+      },
+      {
+        id: "ending_7",
+        file: "07_Ending_Curse_Continues.png",
+        title: "Finale — The Curse Continues",
+        caption: "They called the warning poppycock. Now the vault is open—and the curse has claimed its next toll.",
+        items: [
+          { id: "amulet", name: "Cracked Amulet", x: 54, y: 61, size: 8 }
+        ]
+      }
+    ];
+
+    let currentIndex = 0;
+    let activeView = "viewer";
+    let showHints = false;
+    let calibrateMode = false;
+    let foundState = loadFoundState();
+
+    const viewerTabBtn = document.getElementById("viewerTabBtn");
+    const openingSceneBtn = document.getElementById("openingSceneBtn");
+    const consoleTabBtn = document.getElementById("consoleTabBtn");
+    const viewerSection = document.getElementById("viewerSection");
+    const consoleSection = document.getElementById("consoleSection");
+    const consoleFrame = document.getElementById("consoleFrame");
+
+    const stage = document.getElementById("stage");
+    const sceneImg = document.getElementById("sceneImg");
+    const sceneTitle = document.getElementById("sceneTitle");
+    const sceneCaption = document.getElementById("sceneCaption");
+    const feedback = document.getElementById("feedback");
+    const sceneNav = document.getElementById("sceneNav");
+    const checklist = document.getElementById("checklist");
+    const progressText = document.getElementById("progressText");
+
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const calibrateBtn = document.getElementById("calibrateBtn");
+    const resetProgressBtn = document.getElementById("resetProgressBtn");
+
+    function loadFoundState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveFoundState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(foundState));
+      } catch {
+        // Ignore storage quota or privacy-mode errors.
+      }
+    }
+
+    function isFound(sceneId, itemId) {
+      return Boolean(foundState[sceneId] && foundState[sceneId].includes(itemId));
+    }
+
+    function markFound(scene, item) {
+      if (!foundState[scene.id]) foundState[scene.id] = [];
+      if (!foundState[scene.id].includes(item.id)) {
+        foundState[scene.id].push(item.id);
+        saveFoundState();
+      }
+      feedback.textContent = `Found: ${item.name}`;
+      renderHotspotsAndChecklist();
+    }
+
+    function setView(view) {
+      activeView = view;
+      const isConsole = view === "console";
+
+      viewerTabBtn.classList.toggle("active", !isConsole);
+      consoleTabBtn.classList.toggle("active", isConsole);
+      viewerSection.classList.toggle("hidden", isConsole);
+      consoleSection.classList.toggle("hidden", !isConsole);
+
+      prevBtn.disabled = isConsole || currentIndex === 0;
+      nextBtn.disabled = isConsole || currentIndex === SCENES.length - 1;
+
+      if (isConsole && !consoleFrame.getAttribute("src")) {
+        consoleFrame.src = "khufu_heist_host_console.html";
+      }
+    }
+
+    function renderHotspotsAndChecklist() {
+      const scene = SCENES[currentIndex];
+      const items = scene.items || [];
+
+      stage.querySelectorAll(".hotspot").forEach((el) => el.remove());
+      stage.classList.toggle("show-hints", showHints);
+
+      checklist.innerHTML = "";
+      let foundCount = 0;
+
+      items.forEach((item) => {
+        const found = isFound(scene.id, item.id);
+        if (found) foundCount += 1;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `hotspot${found ? " found" : ""}`;
+        btn.style.left = `${item.x}%`;
+        btn.style.top = `${item.y}%`;
+        btn.style.width = `${item.size}%`;
+        btn.style.aspectRatio = "1 / 1";
+        btn.title = found ? `${item.name} (Found)` : "Hidden object";
+        btn.setAttribute("aria-label", found ? `${item.name} found` : `Search for ${item.name}`);
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          markFound(scene, item);
+        });
+        stage.appendChild(btn);
+
+        const li = document.createElement("li");
+        li.className = found ? "found" : "";
+        li.innerHTML = `<span>${item.name}</span><span>${found ? "Found" : "Search"}</span>`;
+        checklist.appendChild(li);
+      });
+
+      progressText.textContent = `${foundCount} / ${items.length} found in scene`;
+    }
+
+    function renderScene(index) {
+      currentIndex = Math.max(0, Math.min(SCENES.length - 1, index));
+      const scene = SCENES[currentIndex];
+
+      sceneImg.src = encodeURI(scene.file);
+      sceneImg.alt = scene.title;
+      sceneTitle.textContent = scene.title;
+      sceneCaption.textContent = scene.caption;
+      feedback.textContent = "";
+
+      const isConsole = activeView === "console";
+      prevBtn.disabled = isConsole || currentIndex === 0;
+      nextBtn.disabled = isConsole || currentIndex === SCENES.length - 1;
+
+      [...sceneNav.children].forEach((btn, i) => {
+        btn.classList.toggle("active", i === currentIndex);
+      });
+
+      renderHotspotsAndChecklist();
+    }
+
+    stage.addEventListener("click", (e) => {
+      if (!calibrateMode) return;
+      const rect = stage.getBoundingClientRect();
+      const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+      const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+      feedback.textContent = `Coords: { x: ${x}, y: ${y}, size: 7 }`;
+    });
+
+    SCENES.forEach((scene, index) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = String(index + 1);
+      btn.title = scene.title;
+      btn.addEventListener("click", () => renderScene(index));
+      sceneNav.appendChild(btn);
+    });
+
+    viewerTabBtn.addEventListener("click", () => setView("viewer"));
+    openingSceneBtn.addEventListener("click", () => {
+      setView("viewer");
+      renderScene(0);
+    });
+    consoleTabBtn.addEventListener("click", () => setView("console"));
+    prevBtn.addEventListener("click", () => renderScene(currentIndex - 1));
+    nextBtn.addEventListener("click", () => renderScene(currentIndex + 1));
+
+    hintBtn.addEventListener("click", () => {
+      showHints = !showHints;
+      hintBtn.classList.toggle("active", showHints);
+      renderHotspotsAndChecklist();
+    });
+
+    calibrateBtn.addEventListener("click", () => {
+      calibrateMode = !calibrateMode;
+      calibrateBtn.classList.toggle("active", calibrateMode);
+      calibrateBtn.textContent = `Log Click Coords: ${calibrateMode ? "On" : "Off"}`;
+    });
+
+    resetProgressBtn.addEventListener("click", () => {
+      foundState = {};
+      saveFoundState();
+      feedback.textContent = "Found-item progress reset.";
+      renderHotspotsAndChecklist();
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (activeView !== "viewer") return;
+      if (event.key === "ArrowLeft") renderScene(currentIndex - 1);
+      if (event.key === "ArrowRight") renderScene(currentIndex + 1);
+    });
+
+    renderScene(0);
+  </script>
+</body>
+</html>
